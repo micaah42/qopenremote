@@ -1,5 +1,7 @@
 #include "quicktestrecorder.h"
 
+#include <iostream>
+
 #include <QFile>
 #include <QGuiApplication>
 #include <QJsonArray>

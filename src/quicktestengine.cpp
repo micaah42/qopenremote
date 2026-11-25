@@ -13,6 +13,7 @@
 #include <QQmlContext>
 #include <QQuickItemGrabResult>
 #include <QQuickWindow>
+#include <QRegularExpression>
 #include <QTimer>
 
 namespace {
@@ -293,9 +294,17 @@ bool QuickTestEngine::isMatching(QObject *object, const PathPart &pathPart) {
 
   qCDebug(self) << "matching (object, pathPart)" << object << pathPart;
 
-  if (!pathPart.typeName.isEmpty() &&
-      pathPart.typeName != object->metaObject()->className())
-    return false;
+  if (!pathPart.typeName.isEmpty()) {
+    const QString className = object->metaObject()->className();
+    if (pathPart.typeName.contains(QLatin1Char('*'))) {
+      QRegularExpression re(QRegularExpression::anchoredPattern(
+          QRegularExpression::wildcardToRegularExpression(pathPart.typeName)));
+      if (!re.match(className).hasMatch())
+        return false;
+    } else if (pathPart.typeName != className) {
+      return false;
+    }
+  }
 
   if (!pathPart.objectName.isEmpty() &&
       object->objectName() != pathPart.objectName)

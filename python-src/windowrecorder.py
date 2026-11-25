@@ -54,6 +54,7 @@ def create_ffmpeg_subprocess(
     return subprocess.Popen(
         [
             "ffmpeg",
+            "-y",
             "-f",
             "x11grab",
             "-framerate",
