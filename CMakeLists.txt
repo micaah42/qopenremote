@@ -36,20 +36,27 @@ add_library(${PROJECT_NAME} SHARED
     src/quicktestrecorder.cpp
     src/quicktestrecorder.h
 
+    src/desktopservice.cpp
+    src/desktopservice.h
     src/enumutil.cpp
     src/enumutil.h
     src/loggingtool.cpp
     src/loggingtool.h
+    src/logrecord.cpp
+    src/logrecord.h
     src/deletionutils.h
     src/variantutils.cpp
     src/variantutils.h
-    src/objectregistry2.cpp
-    src/objectregistry2.h
+    src/objectregistry.cpp
+    src/objectregistry.h
     src/connectionutils.cpp
     src/connectionutils.h 
 )
 
-set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION ${PROJECT_VERSION})
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    SOVERSION ${PROJECT_VERSION}
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+)
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/>

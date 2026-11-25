@@ -1,20 +1,22 @@
 #ifndef WEBSOCKETSERVER_H
 #define WEBSOCKETSERVER_H
 
+#include "qopenremote_global.h"
+
 #include <QObject>
 #include <QtWebSockets/QWebSocket>
 #include <QtWebSockets/QWebSocketServer>
 
-#include <objectregistry2.h>
+#include <objectregistry.h>
 
-class WebSocketServer : public QObject
+class QOPENREMOTE_EXPORT WebSocketServer : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QString address READ address WRITE setAddress NOTIFY addressChanged FINAL)
     Q_PROPERTY(quint16 port READ port WRITE setPort NOTIFY portChanged FINAL)
 
 public:
-    explicit WebSocketServer(ObjectRegistry2 &registry, QObject *parent = nullptr);
+    explicit WebSocketServer(ObjectRegistry &registry, QObject *parent = nullptr);
 
     QString address() const;
     void setAddress(const QString &address);
@@ -29,13 +31,13 @@ public slots:
 signals:
     void addressChanged();
     void portChanged();
-    void clientConnected(QWebSocket* client);
+    void clientConnected(QWebSocket *client);
 
 protected:
     void onNewConnection();
 
 private:
-    ObjectRegistry2 &_registry;
+    ObjectRegistry &_registry;
     QWebSocketServer *_server;
     QString _address{"127.0.0.1"};
     quint16 _port = 21120;

@@ -1,12 +1,14 @@
 #ifndef QUICKTESTENGINE_H
 #define QUICKTESTENGINE_H
 
+#include "qopenremote_global.h"
+
 #include <QDebug>
 #include <QFuture>
 #include <QObject>
 #include <QQuickItem>
 
-#include <objectregistry2.h>
+#include <objectregistry.h>
 #include <quicktestrecorder.h>
 #include <websocketserver.h>
 
@@ -51,7 +53,7 @@
 
     \sa PathPart
 */
-class QuickTestEngine : public QObject
+class QOPENREMOTE_EXPORT QuickTestEngine : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
@@ -226,7 +228,7 @@ private:
 
     QuickTestRecorder _recorder;
 
-    ObjectRegistry2 _registry;
+    ObjectRegistry _registry;
     WebSocketServer _webSocketServer;
 };
 

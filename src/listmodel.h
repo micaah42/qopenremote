@@ -1,7 +1,10 @@
 #ifndef LISTMODEL_H
 #define LISTMODEL_H
 
-#include <qvariantlistmodel.h>
+#include "qopenremote_global.h"
+
+#include <QAbstractListModel>
+#include <QQmlEngine>
 
 template<class T>
 QVariantList qToVariantList(const QList<T> list)
@@ -23,9 +26,10 @@ const QList<T> qFromVariantList(const QVariantList &variants)
     return list;
 }
 
-class ListModelBase : public QAbstractListModel
+class QOPENREMOTE_EXPORT ListModelBase : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ELEMENT
 
     Q_PROPERTY(int length READ length NOTIFY lengthChanged FINAL)
     Q_PROPERTY(QVariantList asList READ asList WRITE setAsList NOTIFY asListChanged FINAL)

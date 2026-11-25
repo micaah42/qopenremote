@@ -1,6 +1,8 @@
 #include "loggingtool.h"
 
 #include <QCoreApplication>
+#include <QLoggingCategory>
+#include <QSettings>
 #include <iostream>
 
 LoggingTool *LoggingTool::sLoggingTool = nullptr;
@@ -17,6 +19,11 @@ LoggingTool::LoggingTool(QObject *parent)
     , _resizeTo{10000}
     , _records{new LogRecordListModel{this}}
 {
+    QSettings settings;
+    if (settings.contains("logging/rules")) {
+        _rules = settings.value("logging/rules").toString();
+        QLoggingCategory::setFilterRules(_rules);
+    }
     qInstallMessageHandler(LoggingTool::handleMessageStatic);
     sLoggingTool = this;
 }
@@ -25,6 +32,7 @@ void LoggingTool::handleMessage(QtMsgType type, const QMessageLogContext &contex
 {
     QString line;
     QString category = QString::fromUtf8(context.category);
+    auto now = QDateTime::currentDateTime();
     {
         QMutexLocker mutex{&_mutex};
 
@@ -38,9 +46,10 @@ void LoggingTool::handleMessage(QtMsgType type, const QMessageLogContext &contex
 
     QMetaObject::invokeMethod(
         this,
-        [this, type, category, message, line]() {
+        [this, type, category, message, line, now]() {
             auto newRecord = new LogRecord(_records);
             newRecord->setType(type);
+            newRecord->setTimestamp(now);
             newRecord->setCategory(category);
             newRecord->setMessage(message);
             newRecord->setLine(line);
@@ -78,6 +87,8 @@ void LoggingTool::setRules(const QString &newRules)
     if (_rules == newRules)
         return;
     _rules = newRules;
+    QLoggingCategory::setFilterRules(_rules);
+    QSettings{}.setValue("logging/rules", _rules);
     emit rulesChanged();
 }
 
@@ -124,63 +135,6 @@ void LoggingTool::setResizeTo(int newResizeTo)
 
     _resizeTo = newResizeTo;
     emit resizeToChanged();
-}
-
-LogRecord::LogRecord(QObject *parent)
-    : QObject{parent}
-    , _type{QtDebugMsg}
-{}
-
-QtMsgType LogRecord::type() const
-{
-    return _type;
-}
-
-void LogRecord::setType(QtMsgType newType)
-{
-    if (_type == newType)
-        return;
-    _type = newType;
-    emit typeChanged();
-}
-
-QString LogRecord::category() const
-{
-    return _category;
-}
-
-void LogRecord::setCategory(const QString &newCategory)
-{
-    if (_category == newCategory)
-        return;
-    _category = newCategory;
-    emit categoryChanged();
-}
-
-QString LogRecord::message() const
-{
-    return _message;
-}
-
-void LogRecord::setMessage(const QString &newMessage)
-{
-    if (_message == newMessage)
-        return;
-    _message = newMessage;
-    emit messageChanged();
-}
-
-QString LogRecord::line() const
-{
-    return _line;
-}
-
-void LogRecord::setLine(const QString &newLine)
-{
-    if (_line == newLine)
-        return;
-    _line = newLine;
-    emit lineChanged();
 }
 
 LogRecordListModel::LogRecordListModel(QObject *parent)

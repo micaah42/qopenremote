@@ -1,12 +1,15 @@
-#ifndef OBJECTREGISTRY2_H
-#define OBJECTREGISTRY2_H
+#ifndef OBJECTREGISTRY_H
+#define OBJECTREGISTRY_H
+
+#include "qopenremote_global.h"
 
 #include <QMetaProperty>
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 #include <QVariant>
 
-class RegisteredValue : public QObject
+class QOPENREMOTE_EXPORT RegisteredValue : public QObject
 {
     Q_OBJECT
 public:
@@ -29,19 +32,21 @@ signals:
     void changed();
 };
 
-class ObjectRegistry2 : public QObject
+class QOPENREMOTE_EXPORT ObjectRegistry : public QObject
 {
     Q_OBJECT
 public:
-    explicit ObjectRegistry2(QObject *parent = nullptr);
+    explicit ObjectRegistry(QObject *parent = nullptr);
 
 public slots:
 
     RegisteredValue::Ptr registerValue(const QString &key, QObject *object);
 
-    RegisteredValue::Ptr registerValue(
-        const QString &key, const QVariant &value, QObject *owner = nullptr, const QMetaProperty &property = QMetaProperty(), int index = -1
-    );
+    RegisteredValue::Ptr registerValue(const QString &key,
+                                       const QVariant &value,
+                                       QObject *owner = nullptr,
+                                       const QMetaProperty &property = QMetaProperty(),
+                                       int index = -1);
     void deregisterValue(const QString &key);
 
     QVariant call(const QString &key, const QVariantList &arguments);
@@ -53,9 +58,11 @@ signals:
     void valueChanged(const QString &key, const QVariant &value);
 
 private:
+    RegisteredValue::Ptr registerValue(
+        const QString &key, const QVariant &value, QObject *owner, const QMetaProperty &property, int index, QSet<QObject *> &ancestors);
     static QVariant callMethod(const QMetaMethod &method, QObject *object, const QVariantList &arguments);
     QMap<QString, RegisteredValue::Ptr> _registeredValues;
     QMap<QString, std::function<QVariant(const QVariantList &)>> _registeredMethods;
 };
 
-#endif // OBJECTREGISTRY2_H
+#endif // OBJECTREGISTRY_H
