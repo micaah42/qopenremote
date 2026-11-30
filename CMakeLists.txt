@@ -5,13 +5,14 @@ project(qopenremote LANGUAGES CXX VERSION 2.0)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
+set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_FLAGS "${CMAXE_CXX_FLAGS} -Wall -Werror")
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core WebSockets Quick Gui)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core WebSockets Quick Gui)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Network WebSockets Quick Gui)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Network WebSockets Quick Gui)
 
 find_package(Qt6 REQUIRED COMPONENTS Core)
 
@@ -53,6 +54,16 @@ add_library(${PROJECT_NAME} SHARED
     src/connectionutils.h 
 )
 
+qt_add_qml_module(${PROJECT_NAME}
+    URI QOpenRemote
+    VERSION 1.0
+    SOURCES
+        src/linkpreview.cpp
+        src/linkpreview.h
+        src/linkpreviewservice.cpp
+        src/linkpreviewservice.h
+)
+
 set_target_properties(${PROJECT_NAME} PROPERTIES
     SOVERSION ${PROJECT_VERSION}
     WINDOWS_EXPORT_ALL_SYMBOLS ON
@@ -68,6 +79,10 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt${QT_VERSION_MAJOR}::Gui
     Qt${QT_VERSION_MAJOR}::Quick
     Qt${QT_VERSION_MAJOR}::WebSockets
+)
+
+target_link_libraries(${PROJECT_NAME} PUBLIC
+    Qt${QT_VERSION_MAJOR}::Network
 )
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE
