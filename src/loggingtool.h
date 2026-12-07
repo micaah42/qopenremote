@@ -15,14 +15,16 @@ class QOPENREMOTE_EXPORT LogRecordListModel : public ListModel<LogRecord *>
 {
     Q_OBJECT
     QML_ELEMENT
+
 public:
-    explicit LogRecordListModel(QObject *parent);
+    explicit LogRecordListModel(QObject *parent = nullptr);
 };
 
 class QOPENREMOTE_EXPORT LoggingTool : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
+    QML_SINGLETON
 
     Q_PROPERTY(bool useStdOut READ useStdOut WRITE setUseStdOut NOTIFY useStdOutChanged FINAL)
     Q_PROPERTY(QString format READ format WRITE setFormat NOTIFY formatChanged FINAL)

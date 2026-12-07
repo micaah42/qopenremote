@@ -30,6 +30,7 @@ class QOPENREMOTE_EXPORT ListModelBase : public QAbstractListModel
 {
     Q_OBJECT
     QML_ELEMENT
+    QML_UNCREATABLE("Abstract")
 
     Q_PROPERTY(int length READ length NOTIFY lengthChanged FINAL)
     Q_PROPERTY(QVariantList asList READ asList WRITE setAsList NOTIFY asListChanged FINAL)

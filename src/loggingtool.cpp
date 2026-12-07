@@ -19,6 +19,7 @@ LoggingTool::LoggingTool(QObject *parent)
     , _resizeTo{10000}
     , _records{new LogRecordListModel{this}}
 {
+    setFormat("%{time}: %{type}: %{category}: %{message}\n");
     QSettings settings;
     if (settings.contains("logging/rules")) {
         _rules = settings.value("logging/rules").toString();
